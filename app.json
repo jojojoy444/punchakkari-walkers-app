@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Punchakkari Walkers Association",
+    "slug": "punchakkari-walkers",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.punchakkari.walkers"
+    },
+    "android": {
+      "package": "org.punchakkari.walkers"
+    },
+    "extra": {
+      "note": "Starter only; Firebase and Health integrations are not configured."
+    }
+  }
+}
