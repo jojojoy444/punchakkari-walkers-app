@@ -12,6 +12,26 @@
           "photosPermission": "Allow Punchakkari Walkers Association to access your photos so you can submit bird sightings.",
           "microphonePermission": false
         }
+      ],
+      [
+        "@appeeky/expo-healthkit",
+        {
+          "healthSharePermission": "Punchakkari Walkers Association reads your steps, walking distance, active calories, workouts and other health data you choose to share.",
+          "healthUpdatePermission": false,
+          "isBackgroundDeliveryEnabled": true,
+          "isHealthConnectBackgroundReadEnabled": true,
+          "healthConnectPermissions": [
+            "READ_STEPS",
+            "READ_DISTANCE",
+            "READ_ACTIVE_CALORIES_BURNED",
+            "READ_EXERCISE",
+            "READ_HEART_RATE",
+            "READ_SLEEP",
+            "READ_WEIGHT",
+            "READ_HEIGHT",
+            "READ_HEALTH_DATA_IN_BACKGROUND"
+          ]
+        }
       ]
     ],
     "ios": {
