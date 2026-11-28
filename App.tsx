@@ -250,7 +250,23 @@ export default function App() {
           )}
 
           {screen === 'approved' && (
-            birdsOpen ? (
+            adminOpen ? (
+              <View style={styles.panel}>
+                <TouchableOpacity onPress={() => setAdminOpen(false)}><Text style={styles.linkText}>‹ Back to dashboard</Text></TouchableOpacity>
+                <Text style={styles.panelTitle}>Membership requests</Text>
+                <TouchableOpacity onPress={loadRegistrationRequests} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Refresh requests</Text></TouchableOpacity>
+                {requestsLoading ? <ActivityIndicator color="#176B3A" style={{ margin: 20 }} /> : registrationRequests.length === 0 ? <Text style={styles.helper}>No pending membership requests.</Text> : registrationRequests.map(request => (
+                  <View key={request.uid} style={styles.requestCard}>
+                    <Text style={styles.infoTitle}>{request.name || 'New member'}</Text>
+                    <Text style={styles.infoText}>{request.email || 'No email'}{request.phone ? ` · ${request.phone}` : ''}</Text>
+                    <View style={styles.requestActions}>
+                      <TouchableOpacity disabled={busy} onPress={() => reviewRegistration(request, true)} style={styles.approveButton}><Text style={styles.primaryButtonText}>Approve</Text></TouchableOpacity>
+                      <TouchableOpacity disabled={busy} onPress={() => reviewRegistration(request, false)} style={styles.rejectButton}><Text style={styles.primaryButtonText}>Reject</Text></TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : birdsOpen ? (
               <View style={{ width: '100%', minHeight: 520 }}>
                 <BirdsModule isAdmin={member?.role === 'admin'} memberName={member?.name} onBack={() => setBirdsOpen(false)} />
               </View>
@@ -260,7 +276,8 @@ export default function App() {
                 <Text style={styles.panelTitle}>Welcome{member?.name ? `, ${member.name}` : ' back'}!</Text>
                 <Text style={styles.helper}>Your membership is approved.</Text>
                 <View style={styles.infoCard}><Text style={styles.infoTitle}>Member access active</Text><Text style={styles.infoText}>{member?.role === 'admin' ? 'Administrator account' : 'Approved association member'}</Text></View>
-                {member?.role === 'admin' && <TouchableOpacity onPress={() => { setAdminOpen(true); loadRegistrationRequests(); }} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>👥  Manage membership requests</Text></TouchableOpacity>}\n                <TouchableOpacity onPress={() => setBirdsOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>🐦  Birds of Punchakkari</Text></TouchableOpacity>
+                {member?.role === 'admin' && <TouchableOpacity onPress={() => { setAdminOpen(true); loadRegistrationRequests(); }} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>👥  Manage membership requests</Text></TouchableOpacity>}
+                <TouchableOpacity onPress={() => setBirdsOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>🐦  Birds of Punchakkari</Text></TouchableOpacity>
                 <Text style={styles.note}>Walking tracker, step-count integration, challenges and event registration remain on the development roadmap.</Text>
                 <TouchableOpacity onPress={logout} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Sign out</Text></TouchableOpacity>
               </View>
@@ -298,5 +315,9 @@ const styles = StyleSheet.create({
   infoCard: { backgroundColor: '#F0F7F0', borderRadius: 13, padding: 15, marginBottom: 8 },
   infoTitle: { color: '#176B3A', fontWeight: '900', textAlign: 'center' }, infoText: { color: '#5D6B60', textAlign: 'center', marginTop: 4 },
   muted: { color: '#5D6B60', marginTop: 12 },
-  requestCard: { backgroundColor: '#F7FAF7', borderWidth: 1, borderColor: '#DCE9DD', borderRadius: 12, padding: 12, marginTop: 10 },\n  requestActions: { flexDirection: 'row', gap: 8, marginTop: 10 },\n  approveButton: { flex: 1, backgroundColor: '#176B3A', borderRadius: 9, padding: 11, alignItems: 'center' },\n  rejectButton: { backgroundColor: '#8B3434', borderRadius: 9, padding: 11, alignItems: 'center' },\n  footer: { color: '#7A927E', fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginTop: 24, textAlign: 'center' },
+  requestCard: { backgroundColor: '#F7FAF7', borderWidth: 1, borderColor: '#DCE9DD', borderRadius: 12, padding: 12, marginTop: 10 },
+  requestActions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  approveButton: { flex: 1, backgroundColor: '#176B3A', borderRadius: 9, padding: 11, alignItems: 'center' },
+  rejectButton: { backgroundColor: '#8B3434', borderRadius: 9, padding: 11, alignItems: 'center' },
+  footer: { color: '#7A927E', fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginTop: 24, textAlign: 'center' },
 });
