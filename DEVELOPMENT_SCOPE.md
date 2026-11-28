@@ -1,0 +1,76 @@
+# Punchakkari Walkers Association — Product Development Scope
+
+## Product goal
+Build a complete phone-first fitness and association app for Android and iPhone, inspired by the core fitness experiences in Google Fit and Samsung Health, with additional association-only challenges and community features.
+
+Smartwatches and fitness bands are not required. Phone-only use must be supported wherever the device and operating system expose the required sensors and health data.
+
+## Core fitness experience
+- Automatic daily activity collection without requiring the member to open the app during an ordinary walk, subject to OS background limits and user permissions.
+- Steps: daily, weekly, monthly and historical totals.
+- Walking and running distance in metres and kilometres.
+- Active calories, clearly distinguished from total calories; show estimates and their source.
+- Active duration in minutes and hours.
+- Workout sessions: type, start/end time, duration, distance, pace/speed and route when GPS workout recording is enabled.
+- Daily, weekly, monthly and custom-period activity history and trends.
+- Optional GPS route recording for individual walks/runs, with explicit location permission and clear start/stop controls.
+- Optional health metrics where available and consented: heart rate, sleep, weight, hydration and related summaries. Do not imply that a phone alone can measure metrics requiring an external sensor or manual input.
+
+## Platform integrations
+### Android
+- Integrate Android Health Connect for supported records such as steps, distance, active calories, exercise sessions and other approved data types.
+- Support background reads only where the device/Health Connect version and member permissions allow them.
+- Use native Android tracking / sensors or a supported native module when Health Connect alone does not provide the required live workout experience.
+- Respect battery, privacy, Play policy and background location restrictions.
+
+### iOS
+- Integrate Apple HealthKit for supported steps, distance, active energy and workout records, with clear per-data-type consent.
+- Use HealthKit background delivery where available and approved.
+- Use native Core Location / workout recording only for an explicitly started GPS workout where continuous route data is needed.
+- Respect iOS background execution and privacy restrictions.
+
+## Data integrity and privacy
+- Ask only for permissions required by features the member enables.
+- Explain that calorie values are estimates and depend on available inputs and source devices.
+- Track source, time interval and record identifiers to prevent duplicate counting across phone sensors and health apps.
+- Avoid adding imported steps to separately recorded workout steps a second time.
+- Show last sync time and unavailable/permission-denied states honestly.
+- Allow members to revoke access and request account/data deletion.
+- Enforce member/admin access in trusted backend security rules; never rely on client-only role checks.
+- Never store unnecessary precise location history. GPS route recording must be opt-in and clearly disclosed.
+
+## Punchakkari association features
+- Admin-created daily, weekly and monthly challenges.
+- Challenge targets by steps, distance, active time and consistency.
+- Individual and team challenges.
+- Member progress bars, rankings, badges and achievement history.
+- Month-end winner calculation based on published challenge rules.
+- Shareable winners/results for WhatsApp.
+- Events and group-walk registration, participant lists and announcements.
+- Birds of Punchakkari photo submissions, admin moderation and gallery.
+- Malayalam and English UI.
+
+## Admin and membership
+- Registration and approval workflow with secure admin authorization.
+- Member profile and membership status.
+- Admin dashboard for member activity, challenge management, events and moderation.
+- Firebase/Firestore rules must be reviewed against the actual live schema before publishing any changes.
+
+## Release and acceptance sequence
+1. Review Firebase schema and production security rules; resolve Birds permission failure safely.
+2. Validate current Expo / React Native dependency compatibility and native build configuration.
+3. Implement and test Android Health Connect integration on physical Android devices.
+4. Implement and test iOS HealthKit integration on physical iPhones.
+5. Implement optional GPS workout recording and validate background behavior, battery use and permissions.
+6. Implement source-aware aggregation, deduplication, calories display and activity history.
+7. Complete association challenges, teams, events, birds, admin and bilingual UI.
+8. Complete privacy policy, data safety disclosures, account deletion and app-store compliance.
+9. Run real-device QA, accessibility checks, security review and release builds.
+10. Prepare Android App Bundle and Google Play testing/release; prepare iOS distribution separately.
+
+## Important limitations
+- Background collection is subject to Android/iOS version, device hardware, system settings, battery management and user permissions. Never promise uninterrupted tracking on every phone.
+- GPS route, exact workout start/end, pace and route maps require a separately recorded workout and appropriate location permissions; passive step totals alone cannot reliably reconstruct a route.
+- Heart rate and sleep cannot be reliably measured by a phone alone on all devices. Display them only when supplied by a compatible sensor/health source or entered by the member.
+- Calories, distance and active time may be estimated by the health platform and must be labelled accordingly.
+- This document records the agreed product scope; it does not mean these features have already been implemented or tested.
