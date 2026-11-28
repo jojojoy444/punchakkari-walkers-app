@@ -1,91 +1,45 @@
-# Birds of Punchakkari — integration notes
+# Birds of Punchakkari — integration and Firebase notes
 
-This is an additive module in the recovered Expo app. It does not replace Firebase Auth, membership registration, or the existing app identity.
+## Included in the mobile source
+- Approved bird gallery from Firestore collection `birds`.
+- Malayalam / English names, scientific name, description, sighting location and date.
+- Member photo selection using Expo Image Picker.
+- Photo upload to Cloudinary using the unsigned upload preset in `cloudinaryConfig.ts`.
+- Pending member submissions in Firestore collection `birdSubmissions`.
+- Admin review queue with approve / reject actions.
+- Approval uses the submission document ID as the gallery document ID to reduce duplicate publications on retries.
 
-## Included in source
-- Approved bird gallery (`birds` collection)
-- Malayalam and English names, scientific name, description
-- Sighting location and date
-- Member photo selection and Firebase Storage upload
-- Pending member submissions (`birdSubmissions` collection)
-- Admin review queue with approve/publish and reject actions
+## Actual upload flow
+1. The member selects an image.
+2. The app uploads it to Cloudinary.
+3. The app writes the returned secure image URL and sighting details to `birdSubmissions`.
+4. An admin approves or rejects the Firestore submission.
+5. On approval, the app writes the record to `birds` and marks the submission approved.
 
-## Install the Expo image picker
-From the project folder run:
+This module does **not** upload bird photographs to Firebase Storage. Cloudinary is the image host; Firestore stores metadata and the image URL.
 
-```bash
-npx expo install expo-image-picker
-```
+## Firestore collections used
+- `birds`: approved gallery records. The app reads this collection ordered by `createdAt`.
+- `birdSubmissions`: pending / reviewed submissions. Members create their own pending records; admins read the pending queue and review them.
 
-Then run the normal dependency compatibility check:
+## Live security rules — owner action required
+The mobile code cannot publish Firebase security rules. The current production rules must be inspected before changing anything. At minimum, the live rules must enforce:
+- Only authenticated approved members may read the approved gallery.
+- Only approved members may create submissions where `submittedBy == request.auth.uid` and `status == 'pending'`.
+- Members may read their own submissions; admins may read the review queue.
+- Only a trusted admin may publish to `birds` and change review status.
+- Admin authorization must be verified from a protected member record / trusted backend, not from client UI state.
 
-```bash
-npx expo install --check
-```
+Do not paste a replacement ruleset over the existing production rules. Merge carefully, test in Rules Playground / emulator, then publish from Firebase Console.
 
-## Firebase collections
-- `birds`: records visible in the approved gallery
-- `birdSubmissions`: member submissions awaiting review or with a review status
+## Cloudinary notes
+- The mobile app uses the cloud name and unsigned upload preset in `cloudinaryConfig.ts`.
+- Unsigned presets are intended for client uploads; configure allowed formats, file size and upload restrictions in Cloudinary.
+- The app rejects files above 5 MB when file size metadata is available and accepts JPG, PNG and WebP when MIME type is supplied.
+- A Cloudinary upload preset is not a substitute for Firestore authorization.
 
-Images are uploaded under `birdSubmissions/{uid}/...` in the existing Firebase Storage bucket.
-
-## Security rules — merge carefully, do not replace existing rules blindly
-The existing project already has member, registration and walking/challenge rules. Merge equivalent helpers and these collection matches into the current rules only after reviewing the live rules and testing in the Firebase Rules Playground/emulator.
-
-```javascript
-function signedIn() {
-  return request.auth != null;
-}
-function approvedMember() {
-  return signedIn()
-    && exists(/databases/$(database)/documents/members/$(request.auth.uid))
-    && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'approved';
-}
-function birdAdmin() {
-  return approvedMember()
-    && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role == 'admin';
-}
-
-match /birds/{birdId} {
-  allow read: if approvedMember();
-  allow create, update, delete: if birdAdmin();
-}
-match /birdSubmissions/{submissionId} {
-  allow create: if approvedMember()
-    && request.resource.data.submittedBy == request.auth.uid
-    && request.resource.data.status == 'pending';
-  allow read: if approvedMember()
-    && (resource.data.submittedBy == request.auth.uid || birdAdmin());
-  allow update, delete: if birdAdmin();
-}
-```
-
-Storage rules addition (merge into the existing Firebase Storage rules; do not replace unrelated paths):
-
-```javascript
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    function approvedMember() {
-      return request.auth != null
-        && firestore.exists(/databases/(default)/documents/members/$(request.auth.uid))
-        && firestore.get(/databases/(default)/documents/members/$(request.auth.uid)).data.status == 'approved';
-    }
-    match /birdSubmissions/{userId}/{fileName} {
-      allow create: if approvedMember()
-        && request.auth.uid == userId
-        && request.resource.size < 10 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
-      allow read: if approvedMember();
-      allow update, delete: if false;
-    }
-  }
-}
-```
-
-Important: Firebase Storage rules that consult Firestore may require enabling the Firebase service-agent permissions described by Firebase. Verify in the console before relying on these rules. The client UI is not a security boundary; Firestore and Storage rules must enforce admin-only review and member-only uploads.
-
-## Current limitations
-- Admin review currently approves a submission by creating an approved `birds` document and marking the submission approved. A production version should use a trusted Cloud Function/transaction to avoid duplicate publication on retries.
-- Bird catalogue editing, duplicate detection, map pins and automatic scientific-name lookup are not yet implemented.
-- The code has not been connected to the live database or deployed to Netlify/Expo. No live Firebase rules were changed.
+## Known limitations
+- Live Firestore rules have not been inspected or deployed from this repository workflow.
+- The module has previously encountered Firestore `permission-denied`; this is a live rules / schema issue, not something the app can bypass.
+- Bird catalogue editing, duplicate-species detection, map pins and automatic scientific-name lookup are not implemented.
+- Admin UI checks are not a security boundary; Firestore rules must enforce permissions.
