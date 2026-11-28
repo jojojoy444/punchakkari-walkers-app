@@ -61,6 +61,12 @@ export default function BirdsModule({ isAdmin, memberName, onBack }: Props) {
     const user = auth.currentUser;
     if (!user) return Alert.alert('Sign in required', 'Please sign in as an approved member.');
     if (!photo) return Alert.alert('Photo required', 'Please select a bird photograph.');
+    if (photo.fileSize && photo.fileSize > 5 * 1024 * 1024) {
+      return Alert.alert('Photo too large', 'Please choose a bird photograph smaller than 5 MB.');
+    }
+    if (photo.mimeType && !['image/jpeg', 'image/png', 'image/webp'].includes(photo.mimeType)) {
+      return Alert.alert('Unsupported photo', 'Please choose a JPG, PNG or WebP photograph.');
+    }
     if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
       return Alert.alert('Photo hosting setup needed', 'Cloudinary is selected for free photo hosting. The app still needs your Cloudinary cloud name and unsigned upload preset before photos can be uploaded.');
     }
