@@ -48,7 +48,7 @@ export default function HealthDashboard({ onBack }: Props) {
     <ScrollView style={styles.wrap} contentContainerStyle={styles.content}>
       <TouchableOpacity onPress={onBack}><Text style={styles.back}>‹ Back to dashboard</Text></TouchableOpacity>
       <Text style={styles.title}>Daily Fitness</Text>
-      <Text style={styles.subtitle}>Connect your phone health data to sync steps, distance and active calories.</Text>
+      <Text style={styles.subtitle}>Connect Apple Health or Health Connect to view steps, walking distance, heart rate, active calories and workout time.</Text>
 
       {!available && <View style={styles.notice}><Text style={styles.noticeText}>Health data is not available on this device. Android requires Health Connect; iPhone requires Apple Health support.</Text></View>}
 
@@ -67,6 +67,8 @@ export default function HealthDashboard({ onBack }: Props) {
             <View style={styles.metric}><Text style={styles.metricValue}>{summary.steps.toLocaleString()}</Text><Text style={styles.metricLabel}>Steps</Text></View>
             <View style={styles.metric}><Text style={styles.metricValue}>{(summary.distanceMeters / 1000).toFixed(2)} km</Text><Text style={styles.metricLabel}>Walking / Running Distance</Text></View>
             <View style={styles.metric}><Text style={styles.metricValue}>{summary.activeCalories} kcal</Text><Text style={styles.metricLabel}>Active Calories</Text></View>
+            <View style={styles.metric}><Text style={styles.metricValue}>{summary.latestHeartRate === null ? '—' : `${summary.latestHeartRate} bpm`}</Text><Text style={styles.metricLabel}>Latest Heart Rate</Text></View>
+            <View style={styles.metric}><Text style={styles.metricValue}>{summary.averageHeartRate === null ? '—' : `${summary.averageHeartRate} bpm`}</Text><Text style={styles.metricLabel}>Today’s Average Heart Rate</Text></View>
             <View style={styles.metric}><Text style={styles.metricValue}>{Math.floor(summary.activeMinutes / 60)}h {summary.activeMinutes % 60}m</Text><Text style={styles.metricLabel}>Recorded Workout Time</Text></View>
           </View>
           <Text style={styles.disclaimer}>Health-platform totals are supplied by the phone and its connected apps. Calorie and distance values may be estimates. Workout time includes recorded workouts only.</Text>
