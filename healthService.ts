@@ -21,10 +21,6 @@ const READ_TYPES = [
   HealthKit.QuantityType.stepCount,
   HealthKit.QuantityType.distanceWalkingRunning,
   HealthKit.QuantityType.activeEnergyBurned,
-  HealthKit.QuantityType.heartRate,
-  HealthKit.CategoryType.sleepAnalysis,
-  HealthKit.QuantityType.bodyMass,
-  HealthKit.QuantityType.height,
   HealthKit.WorkoutType.workout,
 ];
 
