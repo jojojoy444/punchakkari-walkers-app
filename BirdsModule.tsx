@@ -8,8 +8,8 @@ import {
   addDoc, collection, getDocs, orderBy, query, serverTimestamp,
   updateDoc, doc, where,
 } from 'firebase/firestore';
-import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { auth, db } from './firebase';
+import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from './cloudinaryConfig';
 
 type BirdRecord = {
   id: string; photoUrl?: string; nameMalayalam?: string; nameEnglish?: string;
@@ -61,15 +61,28 @@ export default function BirdsModule({ isAdmin, memberName, onBack }: Props) {
     const user = auth.currentUser;
     if (!user) return Alert.alert('Sign in required', 'Please sign in as an approved member.');
     if (!photo) return Alert.alert('Photo required', 'Please select a bird photograph.');
+    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+      return Alert.alert('Photo hosting setup needed', 'Cloudinary is selected for free photo hosting. The app still needs your Cloudinary cloud name and unsigned upload preset before photos can be uploaded.');
+    }
     if (!nameEnglish.trim() || !location.trim() || !date.trim()) return Alert.alert('Details required', 'Enter at least the English name, sighting location and date.');
     setSaving(true);
     try {
-      const response = await fetch(photo.uri);
-      const blob = await response.blob();
-      const storage = getStorage();
-      const imageRef = ref(storage, `birdSubmissions/${user.uid}/${Date.now()}.jpg`);
-      await uploadBytes(imageRef, blob, { contentType: photo.mimeType || 'image/jpeg' });
-      const photoUrl = await getDownloadURL(imageRef);
+      const uploadForm = new FormData();
+      uploadForm.append('file', {
+        uri: photo.uri,
+        type: photo.mimeType || 'image/jpeg',
+        name: `bird-${Date.now()}.jpg`,
+      } as any);
+      uploadForm.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      const uploadResponse = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: 'POST', body: uploadForm },
+      );
+      const uploadResult = await uploadResponse.json();
+      if (!uploadResponse.ok || !uploadResult.secure_url) {
+        throw new Error(uploadResult?.error?.message || 'Could not upload the photograph. Please try again.');
+      }
+      const photoUrl = uploadResult.secure_url as string;
       await addDoc(collection(db, 'birdSubmissions'), {
         photoUrl, nameMalayalam: nameMalayalam.trim(), nameEnglish: nameEnglish.trim(),
         scientificName: scientificName.trim(), description: description.trim(),
