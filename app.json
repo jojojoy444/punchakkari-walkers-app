@@ -16,7 +16,7 @@
       [
         "@appeeky/expo-healthkit",
         {
-          "healthSharePermission": "Punchakkari Walkers Association reads only the steps, walking/running distance, active calories and workouts you choose to share.",
+          "healthSharePermission": "Punchakkari Walkers Association reads the steps, walking/running distance, heart rate, active calories and workouts you choose to share.",
           "healthUpdatePermission": false,
           "isBackgroundDeliveryEnabled": true,
           "healthConnectPermissions": [
@@ -24,6 +24,7 @@
             "READ_DISTANCE",
             "READ_ACTIVE_CALORIES_BURNED",
             "READ_EXERCISE",
+            "READ_HEART_RATE",
             "READ_HEALTH_DATA_IN_BACKGROUND"
           ],
           "isHealthConnectBackgroundReadEnabled": true
