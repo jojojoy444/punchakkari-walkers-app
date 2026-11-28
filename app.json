@@ -22,7 +22,7 @@
       "package": "org.punchakkari.walkers"
     },
     "extra": {
-      "note": "Firebase email/password authentication and membership approval gate stage.",
+      "note": "Expo EAS project is linked. Firebase email/password authentication and membership approval gate stage.",
       "eas": {
         "projectId": "8f5bc370-4852-4080-8eab-7a4b68cec377"
       }
