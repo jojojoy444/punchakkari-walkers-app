@@ -6,6 +6,18 @@ Build a complete phone-first fitness and association app for Android and iPhone,
 Smartwatches and fitness bands are not required. Phone-only use must be supported wherever the device and operating system expose the required sensors and health data.
 
 ## Core fitness experience
+
+The target is a broad Samsung Health / Google Fit-style wellness experience, not only a step counter. Build a practical equivalent using supported phone sensors and member-authorized Apple Health / Health Connect records. Do not claim every Samsung Health feature is available on every phone.
+
+### Core dashboard cards
+- Steps, distance, active time, workout duration, active calories.
+- Latest / resting / workout heart rate and heart-rate trends when a supported source supplies readings.
+- Sleep duration and sleep stages when a compatible health source supplies them.
+- Weight, BMI and body composition only when supplied by a compatible scale/source or entered by the member.
+- Hydration and nutrition logs as optional member-entered features.
+- Workout history, pace, speed, route and activity trends.
+- Clear source labels, last-sync time, missing-data and permission states for every metric.
+
 - Automatic daily activity collection without requiring the member to open the app during an ordinary walk, subject to OS background limits and user permissions.
 - Steps: daily, weekly, monthly and historical totals.
 - Walking and running distance in metres and kilometres.
@@ -15,6 +27,13 @@ Smartwatches and fitness bands are not required. Phone-only use must be supporte
 - Daily, weekly, monthly and custom-period activity history and trends.
 - Optional GPS route recording for individual walks/runs, with explicit location permission and clear start/stop controls.
 - Optional health metrics where available and consented: heart rate, sleep, weight, hydration and related summaries. Do not imply that a phone alone can measure metrics requiring an external sensor or manual input.
+
+## Health data coverage
+- Heart rate: include live/workout or historical samples from a compatible wearable or health platform. A phone without a suitable sensor cannot measure heart rate by itself.
+- Sleep: import sleep records from Apple Health / Health Connect when available; a phone-only app must not invent sleep stages.
+- Body metrics: import or allow manual entry; do not infer body composition from steps.
+- Hydration / nutrition: provide optional manual logging unless a trusted connected source is available.
+- Blood oxygen, blood pressure, temperature, stress and advanced measurements are optional and only displayed when a supported source actually provides them. They are not promised as phone-only measurements.
 
 ## Platform integrations
 ### Android
@@ -40,6 +59,9 @@ Smartwatches and fitness bands are not required. Phone-only use must be supporte
 - Never store unnecessary precise location history. GPS route recording must be opt-in and clearly disclosed.
 
 ## Punchakkari association features
+
+Walking challenges already exist in the association's current website. The mobile app must connect to and reuse those existing challenge, team, leaderboard and event records rather than create parallel collections or duplicate challenge logic. Admins should be able to create challenges, set dates and targets, assign members/groups, monitor progress and publish winners through the existing system.
+
 - Admin-created daily, weekly and monthly challenges.
 - Challenge targets by steps, distance, active time and consistency.
 - Individual and team challenges.
