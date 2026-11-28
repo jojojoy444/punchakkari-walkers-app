@@ -129,7 +129,7 @@ export async function readTodayFitness(): Promise<DailyFitnessSummary> {
 }
 
 export function subscribeToHealthUpdates(onUpdate: () => Promise<void> | void) {
-  if (!HealthKit.isAvailable() || HealthKit.Platform?.OS !== 'ios') {
+  if (!HealthKit.isAvailable() || Platform.OS !== 'ios') {
     return { remove: () => undefined };
   }
   return HealthKit.addUpdateListener(async () => {
