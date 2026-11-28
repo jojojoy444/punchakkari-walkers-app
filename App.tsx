@@ -27,12 +27,18 @@ import {
   getDoc,
   serverTimestamp,
   setDoc,
+  getDocs,
+  collection,
+  query,
+  where,
+  writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import BirdsModule from './BirdsModule';
 
 type ScreenState = 'loading' | 'auth' | 'pending' | 'rejected' | 'approved';
 type Member = { name?: string; role?: string; status?: string };
+type RegistrationRequest = { uid: string; name?: string; email?: string; phone?: string; status?: string; createdAt?: any };
 
 const friendlyError = (code?: string) => {
   const messages: Record<string, string> = {
@@ -56,6 +62,9 @@ export default function App() {
   const [member, setMember] = useState<Member | null>(null);
   const [signedInUser, setSignedInUser] = useState<User | null>(null);
   const [birdsOpen, setBirdsOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequest[]>([]);
+  const [requestsLoading, setRequestsLoading] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -88,6 +97,41 @@ export default function App() {
     });
     return unsubscribe;
   }, []);
+
+  const loadRegistrationRequests = async () => {
+    if (member?.role !== 'admin') return;
+    setRequestsLoading(true);
+    try {
+      const snap = await getDocs(query(collection(db, 'registrationRequests'), where('status', '==', 'pending')));
+      setRegistrationRequests(snap.docs.map(d => ({ uid: d.id, ...d.data() } as RegistrationRequest)));
+    } catch (error: any) {
+      Alert.alert('Could not load requests', friendlyError(error?.code));
+    } finally { setRequestsLoading(false); }
+  };
+
+  const reviewRegistration = async (request: RegistrationRequest, approve: boolean) => {
+    if (member?.role !== 'admin' || !request.uid) return;
+    setBusy(true);
+    try {
+      const batch = writeBatch(db);
+      if (approve) {
+        batch.set(doc(db, 'members', request.uid), {
+          uid: request.uid, name: request.name || '', email: request.email || '',
+          phone: request.phone || '', role: 'member', status: 'approved',
+          approvedAt: serverTimestamp(), approvedBy: auth.currentUser?.uid || '',
+        });
+      }
+      batch.update(doc(db, 'registrationRequests', request.uid), {
+        status: approve ? 'approved' : 'rejected', reviewedAt: serverTimestamp(),
+        reviewedBy: auth.currentUser?.uid || '',
+      });
+      await batch.commit();
+      await loadRegistrationRequests();
+      Alert.alert(approve ? 'Member approved' : 'Request rejected', approve ? `${request.name || 'Member'} can now sign in.` : 'The registration request was rejected.');
+    } catch (error: any) {
+      Alert.alert('Could not update request', friendlyError(error?.code));
+    } finally { setBusy(false); }
+  };
 
   const register = async () => {
     const cleanName = name.trim();
@@ -216,7 +260,7 @@ export default function App() {
                 <Text style={styles.panelTitle}>Welcome{member?.name ? `, ${member.name}` : ' back'}!</Text>
                 <Text style={styles.helper}>Your membership is approved.</Text>
                 <View style={styles.infoCard}><Text style={styles.infoTitle}>Member access active</Text><Text style={styles.infoText}>{member?.role === 'admin' ? 'Administrator account' : 'Approved association member'}</Text></View>
-                <TouchableOpacity onPress={() => setBirdsOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>🐦  Birds of Punchakkari</Text></TouchableOpacity>
+                {member?.role === 'admin' && <TouchableOpacity onPress={() => { setAdminOpen(true); loadRegistrationRequests(); }} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>👥  Manage membership requests</Text></TouchableOpacity>}\n                <TouchableOpacity onPress={() => setBirdsOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>🐦  Birds of Punchakkari</Text></TouchableOpacity>
                 <Text style={styles.note}>Walking tracker, step-count integration, challenges and event registration remain on the development roadmap.</Text>
                 <TouchableOpacity onPress={logout} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Sign out</Text></TouchableOpacity>
               </View>
@@ -254,5 +298,5 @@ const styles = StyleSheet.create({
   infoCard: { backgroundColor: '#F0F7F0', borderRadius: 13, padding: 15, marginBottom: 8 },
   infoTitle: { color: '#176B3A', fontWeight: '900', textAlign: 'center' }, infoText: { color: '#5D6B60', textAlign: 'center', marginTop: 4 },
   muted: { color: '#5D6B60', marginTop: 12 },
-  footer: { color: '#7A927E', fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginTop: 24, textAlign: 'center' },
+  requestCard: { backgroundColor: '#F7FAF7', borderWidth: 1, borderColor: '#DCE9DD', borderRadius: 12, padding: 12, marginTop: 10 },\n  requestActions: { flexDirection: 'row', gap: 8, marginTop: 10 },\n  approveButton: { flex: 1, backgroundColor: '#176B3A', borderRadius: 9, padding: 11, alignItems: 'center' },\n  rejectButton: { backgroundColor: '#8B3434', borderRadius: 9, padding: 11, alignItems: 'center' },\n  footer: { color: '#7A927E', fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginTop: 24, textAlign: 'center' },
 });
