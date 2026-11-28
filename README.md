@@ -1,25 +1,24 @@
-# Punchakkari Walkers Association — Mobile starter
+# Punchakkari Walkers Association — mobile authentication stage
 
-This is an initial Expo React Native project shell for Android and iOS.
+This source stage connects the Expo app to the existing Firebase project `punchakkari-walkers` using the same Firebase Web app configuration already used by the association website.
 
-## Important status
-- Starter interface only.
-- Firebase authentication and data are not configured.
-- Apple HealthKit and Android Health Connect are not integrated yet.
-- GPS tracking, member approval, leaderboard, events and admin features are not connected to this native project.
-- The existing Netlify website remains separate and continues to work.
+## Included
+- Firebase Authentication email/password sign-in and registration.
+- Persistent sign-in on React Native using AsyncStorage.
+- Registration request written to `registrationRequests/{uid}` using the exact field names and temporary verification method permitted by the currently supplied Firestore rules.
+- Member access gate: reads `members/{uid}` and only shows approved-member access when `status == "approved"`.
+- Pending and rejected membership states.
 
-## Project details
-- Expo SDK 58
-- App name: Punchakkari Walkers Association
-- Slug: punchakkari-walkers
-- Bundle/package ID: org.punchakkari.walkers
+## Important limitations
+- This is an authentication and membership-gate stage only. GPS recording, verified phone step counts, HealthKit, Health Connect, challenges, event registration and the admin approval interface are not implemented in this mobile source yet.
+- Registration currently uses email/password because the current Firestore rules explicitly require `verificationMethod: "email-password-temporary"`. SMS OTP needs a separate native authentication implementation and a coordinated rules update. Do not change the existing rules just to enable OTP.
+- No Firebase service-account key is included. The Firebase client configuration is the same public web-app config already present in the live website.
 
-## Next stages
-1. Add this source to the connected GitHub repository.
-2. Configure Firebase using the existing project configuration.
-3. Add HealthKit (iOS) and Health Connect (Android), including permissions.
-4. Implement member login/approval and sync association data.
-5. Configure EAS build credentials and create test builds.
+## Existing project identity
+- Expo slug: `punchakkari-walkers`
+- Android package: `org.punchakkari.walkers`
+- iOS bundle identifier: `org.punchakkari.walkers`
+- Firebase project: `punchakkari-walkers`
 
-Do not publish this starter as a finished app. Native health integration and security review are still required.
+## Build note
+Use the Expo/EAS cloud build workflow only after dependency compatibility has been checked against the selected Expo SDK and required iOS/Android credentials are configured.

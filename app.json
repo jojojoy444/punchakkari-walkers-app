@@ -13,7 +13,7 @@
       "package": "org.punchakkari.walkers"
     },
     "extra": {
-      "note": "Starter only; Firebase and Health integrations are not configured."
+      "note": "Firebase email/password authentication and membership approval gate stage."
     }
   }
 }
