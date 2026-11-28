@@ -6,7 +6,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import {
   addDoc, collection, getDocs, orderBy, query, serverTimestamp,
-  updateDoc, doc, where,
+  updateDoc, doc, where, setDoc,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from './cloudinaryConfig';
@@ -44,7 +44,10 @@ export default function BirdsModule({ isAdmin, memberName, onBack }: Props) {
         setPending(pendingSnap.docs.map(d => ({ id: d.id, ...d.data() } as BirdRecord)));
       }
     } catch (e: any) {
-      Alert.alert('Bird gallery unavailable', e?.message || 'Please check the Firebase rules and connection.');
+      const message = e?.code === 'permission-denied'
+        ? 'Firebase rules are blocking access to the birds collection. The app code cannot override this; the live Firestore rules must allow approved members to read birds and admins to review submissions.'
+        : (e?.message || 'Please check the Firebase connection.');
+      Alert.alert('Bird gallery unavailable', message);
     } finally { setLoading(false); }
   };
 
@@ -110,7 +113,8 @@ export default function BirdsModule({ isAdmin, memberName, onBack }: Props) {
     try {
       if (approve) {
         const { id, ...record } = item;
-        await addDoc(collection(db, 'birds'), { ...record, status: 'approved', approvedAt: serverTimestamp() });
+        // Use the submission ID as the gallery document ID so retrying approval cannot publish duplicates.
+        await setDoc(doc(db, 'birds', id), { ...record, status: 'approved', approvedAt: serverTimestamp() });
       }
       await updateDoc(doc(db, 'birdSubmissions', item.id), {
         status: approve ? 'approved' : 'rejected', reviewedAt: serverTimestamp(),
