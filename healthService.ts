@@ -5,6 +5,8 @@ export type DailyFitnessSummary = {
   steps: number;
   distanceMeters: number;
   activeCalories: number;
+  latestHeartRate: number | null;
+  averageHeartRate: number | null;
   activeMinutes: number;
   workouts: Array<{
     id: string;
@@ -21,6 +23,7 @@ const READ_TYPES = [
   HealthKit.QuantityType.stepCount,
   HealthKit.QuantityType.distanceWalkingRunning,
   HealthKit.QuantityType.activeEnergyBurned,
+  HealthKit.QuantityType.heartRate,
   HealthKit.WorkoutType.workout,
 ];
 
@@ -80,7 +83,7 @@ export async function readTodayFitness(): Promise<DailyFitnessSummary> {
 
   const from = startOfToday();
   const to = new Date();
-  const [steps, distance, calories, workouts] = await Promise.all([
+  const [steps, distance, calories, heartRateSamples, workouts] = await Promise.all([
     HealthKit.queryStatistics({
       type: HealthKit.QuantityType.stepCount,
       unit: HealthKit.Unit.count,
@@ -102,9 +105,21 @@ export async function readTodayFitness(): Promise<DailyFitnessSummary> {
       to,
       options: HealthKit.StatisticsOption.cumulativeSum,
     }),
+    HealthKit.queryQuantitySamples({
+      type: HealthKit.QuantityType.heartRate,
+      unit: HealthKit.Unit.countPerMinute,
+      from,
+      to,
+      limit: 100,
+      ascending: false,
+    }),
     HealthKit.queryWorkouts({ from, to, limit: 50, ascending: false }),
   ]);
 
+  const validHeartRates = heartRateSamples.map((sample) => sample.value).filter((value) => Number.isFinite(value) && value > 0);
+  const averageHeartRate = validHeartRates.length
+    ? Math.round(validHeartRates.reduce((total, value) => total + value, 0) / validHeartRates.length)
+    : null;
   const workoutRows = workouts.map((workout) => ({
     id: workout.uuid,
     activity: String(workout.workoutActivityType),
@@ -118,6 +133,8 @@ export async function readTodayFitness(): Promise<DailyFitnessSummary> {
     steps: Math.round(steps?.sum ?? 0),
     distanceMeters: Math.round(distance?.sum ?? 0),
     activeCalories: Math.round(calories?.sum ?? 0),
+    latestHeartRate: validHeartRates.length ? Math.round(validHeartRates[0]) : null,
+    averageHeartRate,
     activeMinutes: Math.round(workoutRows.reduce((total, workout) => total + workout.durationMinutes, 0)),
     workouts: workoutRows,
     syncedAt: new Date(),
