@@ -6,6 +6,18 @@ Build a complete phone-first fitness and association app for Android and iPhone,
 Smartwatches and fitness bands are not required. Phone-only use must be supported wherever the device and operating system expose the required sensors and health data.
 
 ## Core fitness experience
+## Mandatory individual activity tracking (confirmed requirement)
+
+Every approved member must have a personal activity dashboard and their own daily activity totals. This is a must-have release requirement, not an optional enhancement.
+
+- The member must not need to open Punchakkari Walkers while walking for basic step and distance collection to happen.
+- On supported Android phones, read the member-authorized step and distance totals from Health Connect, including Samsung Health data synced into Health Connect. Request and use Health Connect background-read access where the OS/device supports it and the member grants it; use an appropriate native background scheduling mechanism for refreshes.
+- On iPhone, read the member-authorized step and walking/running distance totals from Apple Health. Configure HealthKit background delivery where supported and entitled.
+- When the member opens Punchakkari Walkers, refresh and show the latest available totals: steps, distance in km, active calories and recorded activity time. Show the last-updated time and a clear message if permission/data/sync is unavailable.
+- Keep each member's records separate under their authenticated account. Never show one member another member's health data.
+- Background refresh is best-effort and subject to operating-system scheduling, battery settings, device support, health-app sync delays and permissions. The app must not claim second-by-second live updates when the platform does not provide them.
+- Do not require a GPS workout to count ordinary steps or health-platform distance. GPS route tracking is a separate opt-in workout feature.
+
 
 The target is a broad Samsung Health / Google Fit-style wellness experience, not only a step counter. Build a practical equivalent using supported phone sensors and member-authorized Apple Health / Health Connect records. Do not claim every Samsung Health feature is available on every phone.
 
