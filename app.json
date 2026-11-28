@@ -26,7 +26,7 @@
             "READ_EXERCISE",
             "READ_HEALTH_DATA_IN_BACKGROUND"
           ],
-          "healthConnectBackgroundReadEnabled": true
+          "isHealthConnectBackgroundReadEnabled": true
         }
       ]
     ],
