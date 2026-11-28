@@ -1,30 +1,54 @@
-# Punchakkari Walkers Association — Mobile Development Status
+# Punchakkari Walkers Association — Verified Mobile Development Status
 
-## Included in this package
-- Expo React Native app shell with association branding.
-- Firebase project configuration for `punchakkari-walkers`.
-- React Native Firebase Auth persistence using AsyncStorage.
-- Email/password sign-in and registration request creation.
-- Membership gate reading `members/{uid}` and `registrationRequests/{uid}`.
-- Pending, rejected and approved membership states.
-- Password-reset email flow.
-- Registration cleanup attempt if the Firestore request write fails.
-- Android package and iOS bundle identifier: `org.punchakkari.walkers`.
+Last repository review: 28 November 2026.
 
-## Not yet implemented / not verified
-- SMS OTP on native iOS and Android.
-- Administrator approval interface and verified admin authorization.
-- Step counter / Apple HealthKit / Android Health Connect integration.
-- GPS route recording and activity upload.
-- Challenge, leaderboard, events and notifications.
-- Native build and device testing.
+## Present in the GitHub source
+- Expo / React Native application shell with Punchakkari branding.
+- Firebase project client initialization and React Native Auth persistence.
+- Email/password registration and sign-in, password reset, and membership gate.
+- Pending / rejected / approved member states.
+- Admin membership request UI and approve/reject write flow (client UI only; production security depends on Firestore rules).
+- Birds of Punchakkari gallery, photo submission and admin moderation UI.
+- Cloudinary photo upload configuration.
+- HealthKit / Health Connect integration code and Daily Fitness screen for steps, walking/running distance, active calories and recorded workout duration.
+- Expo config plugin and EAS Android APK preview profile.
+- Product scope and setup notes.
 
-## Important deployment notes
-- This source has not been deployed to Firebase or GitHub by this package process.
-- Do not replace existing Firestore security rules without reviewing the current rules and testing them.
-- The app assumes approved member documents are stored at `members/{uid}` with `status: "approved"`, and registration requests at `registrationRequests/{uid}`. Confirm this matches the live project's actual schema before production use.
-- The Firebase client configuration is not a service-account credential. Never add Firebase Admin SDK service-account JSON or private keys to this mobile repository.
-- Email/password is a temporary registration method. It is not SMS phone verification.
+## Automated validation
+The latest GitHub Actions run on the current `main` commit completed successfully:
+https://github.com/jojojoy444/punchakkari-walkers-app/actions/runs/46143319879
 
-## Build setup
-Run `npx expo install --check` and resolve SDK compatibility before attempting an EAS build. Install dependencies with `npm install`. The configured Expo SDK / React Native versions must be validated against the current Expo SDK before building.
+The workflow checks dependency installation, Expo config and TypeScript. It does not run a native build or verify behavior on a physical device.
+
+## Not yet completed or not verified
+- Native Android Health Connect permission and data read on a physical Android phone.
+- Native iPhone HealthKit permission and data read on a physical iPhone.
+- GPS workout recording, live route, pace/speed and route history.
+- Activity history / weekly and monthly aggregation and source-aware duplicate prevention.
+- Association challenges, team challenges, leaderboard and winner calculation in the mobile app.
+- Events, registrations, announcements and notifications in the mobile app.
+- SMS OTP authentication.
+- Live Firebase Firestore / Storage security rules review and deployment.
+- End-to-end integration with the existing Netlify website's actual Firebase collections.
+- Android release APK build after the latest Health integration changes and physical-device QA.
+- iOS signed build and App Store preparation.
+
+## Integration facts and blockers
+- The repository does not contain the source code for the existing Netlify website. Its current challenge, GPS, leaderboard and event schemas cannot be safely inferred from this mobile repository.
+- The app assumes `members/{uid}` and `registrationRequests/{uid}`; these paths and fields must be compared with the live Firestore project before production.
+- The Birds module uploads photos to Cloudinary and stores metadata in Firestore collections `birds` and `birdSubmissions`. Firestore permission-denied errors require correct live Firestore rules; app code cannot override them.
+- Do not blindly replace live Firestore rules. Merge only after reviewing current rules and testing.
+- Health Connect / HealthKit requires a rebuilt native app. Expo Go is not sufficient.
+- The current health dashboard reads health-platform data; it does not create live GPS workout tracking.
+- Admin authorization must be enforced in Firestore rules or trusted server code, not only by `member.role === 'admin'` in the app.
+
+## What can be done from GitHub without member action
+- Continue source inspection, code implementation, documentation, TypeScript / Expo checks and GitHub Actions validation.
+- Prepare native build configuration and an APK build workflow where credentials / access permit.
+- Add mobile UI and data services once the live website's collection schema is known.
+
+## What needs owner-side access or physical testing
+- Review / publish production Firebase rules in Firebase Console.
+- Provide the actual website source repository or its documented Firestore schema to reuse existing features accurately.
+- Grant Health Connect / Apple Health permissions and test on physical phones.
+- Apple Developer signing and store publication; Google Play Console publication.
