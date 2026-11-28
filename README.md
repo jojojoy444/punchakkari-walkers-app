@@ -1,24 +1,35 @@
-# Punchakkari Walkers Association — mobile authentication stage
+# PUNCHAKKARI WALKERS ASSOCIATION — Mobile App
 
-This source stage connects the Expo app to the existing Firebase project `punchakkari-walkers` using the same Firebase Web app configuration already used by the association website.
+Expo / React Native mobile application connected to the existing Firebase project `punchakkari-walkers`.
 
-## Included
-- Firebase Authentication email/password sign-in and registration.
-- Persistent sign-in on React Native using AsyncStorage.
-- Registration request written to `registrationRequests/{uid}` using the exact field names and temporary verification method permitted by the currently supplied Firestore rules.
-- Member access gate: reads `members/{uid}` and only shows approved-member access when `status == "approved"`.
-- Pending and rejected membership states.
+## Implemented in the current source
+- Firebase Authentication email/password sign-in and registration requests.
+- Persistent React Native sign-in using AsyncStorage.
+- Membership gate using `members/{uid}` and `registrationRequests/{uid}`.
+- Pending, rejected and approved membership states.
+- Password reset email.
+- Admin membership request screen and approve/reject client workflow.
+- Birds of Punchakkari gallery, member photo submissions and admin review UI.
+- Health data service and Daily Fitness dashboard for steps, walking/running distance, active calories and recorded workout duration, using HealthKit on iOS and Health Connect on Android.
+- Expo/EAS configuration for Android APK preview builds.
 
-## Important limitations
-- This is an authentication and membership-gate stage only. GPS recording, verified phone step counts, HealthKit, Health Connect, challenges, event registration and the admin approval interface are not implemented in this mobile source yet.
-- Registration currently uses email/password because the current Firestore rules explicitly require `verificationMethod: "email-password-temporary"`. SMS OTP needs a separate native authentication implementation and a coordinated rules update. Do not change the existing rules just to enable OTP.
-- No Firebase service-account key is included. The Firebase client configuration is the same public web-app config already present in the live website.
+## Important: implemented code is not the same as device-verified functionality
+- The HealthKit / Health Connect native integration has passed TypeScript / Expo configuration validation, but it still needs a rebuilt native app and real-device testing on Android and iPhone.
+- Health metrics are read from the phone's health platform. The app does not itself measure heart rate or sleep from the phone.
+- GPS route recording, in-app live workout tracking, activity history, challenge calculations, teams, leaderboard, events and notifications are not implemented in this mobile source yet.
+- SMS OTP is not implemented. Registration currently uses email/password.
+- Admin checks in the client UI are not a security boundary. Live Firestore rules must independently enforce admin-only actions.
+- The Birds module uses Cloudinary for photo upload and Firestore for bird records. The live Firestore rules still need to be checked and corrected by an authorized Firebase Console user.
+- The separate live website is https://cool-puppy-64a5be.netlify.app. Its source code and schema are not present in this repository tree, so the mobile app has not yet been connected to its existing challenge, leaderboard, GPS or event data.
 
-## Existing project identity
-- Expo slug: `punchakkari-walkers`
-- Android package: `org.punchakkari.walkers`
-- iOS bundle identifier: `org.punchakkari.walkers`
-- Firebase project: `punchakkari-walkers`
+## Validation
+GitHub Actions workflow: `.github/workflows/validate-expo.yml`.
+This validates dependency installation, Expo configuration and TypeScript. A green workflow does not prove native health permissions, GPS, Firestore rules or device behavior.
 
-## Build note
-Use the Expo/EAS cloud build workflow only after dependency compatibility has been checked against the selected Expo SDK and required iOS/Android credentials are configured.
+## Build
+EAS preview profile creates an Android APK. Native health integrations require a new native build; Expo Go is not sufficient. iOS distribution additionally requires Apple signing / developer setup.
+
+## Security
+- Never commit Firebase service-account JSON, private keys, passwords, OTPs or signing credentials.
+- The Firebase client configuration in `firebase.ts` is a public web-app configuration, not an Admin SDK credential.
+- Do not replace live Firestore or Storage rules without reviewing the existing production rules and testing the merged rules.
