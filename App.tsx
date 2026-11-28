@@ -49,6 +49,10 @@ const friendlyError = (code?: string) => {
     'auth/invalid-credential': 'Email or password is incorrect.',
     'auth/network-request-failed': 'Network error. Check your internet connection.',
     'permission-denied': 'Firebase blocked this request. Please contact the administrator.',
+    'firestore/permission-denied': 'Firebase blocked this request. Please contact the administrator.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a while and try again.',
+    'auth/user-disabled': 'This account has been disabled. Please contact the administrator.',
+    'auth/network-request-failed': 'Network error. Check your internet connection.',
   };
   return messages[code || ''] || 'Something went wrong. Please try again.';
 };
@@ -228,7 +232,7 @@ export default function App() {
               {!registerMode && <TouchableOpacity disabled={busy} onPress={resetPassword} style={styles.linkButton}>
                 <Text style={styles.linkText}>Forgot password?</Text>
               </TouchableOpacity>}
-              <Text style={styles.note}>SMS OTP verification will be added in the next authentication stage. This version uses the temporary email-and-password method already allowed by the current Firestore rules.</Text>
+              <Text style={styles.note}>SMS OTP verification is not enabled yet. This version uses email and password, and membership requires administrator approval.</Text>
             </View>
           )}
 
