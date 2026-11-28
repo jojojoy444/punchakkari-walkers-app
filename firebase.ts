@@ -1,9 +1,9 @@
 import { initializeApp } from 'firebase/app';
-import {
-  getAuth,
-  initializeAuth,
-  getReactNativePersistence,
-} from 'firebase/auth';
+import { getAuth, initializeAuth } from 'firebase/auth';
+// Firebase's shared TypeScript declarations omit this React Native-only export,
+// although the React Native runtime entry point provides it.
+// @ts-expect-error React Native runtime export is missing from shared typings.
+import { getReactNativePersistence } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getFirestore } from 'firebase/firestore';
 
