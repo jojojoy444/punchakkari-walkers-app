@@ -1,4 +1,5 @@
 import * as HealthKit from '@appeeky/expo-healthkit';
+import { Platform } from 'react-native';
 
 export type DailyFitnessSummary = {
   steps: number;
@@ -60,7 +61,7 @@ export async function connectHealthData() {
 
   // HealthKit background observers are available on iOS; Health Connect
   // background reads are requested above where Android supports them.
-  if (HealthKit.Platform?.OS === 'ios') {
+  if (Platform.OS === 'ios') {
     await HealthKit.observe([
       HealthKit.QuantityType.stepCount,
       HealthKit.QuantityType.distanceWalkingRunning,
