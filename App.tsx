@@ -35,6 +35,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import BirdsModule from './BirdsModule';
+import HealthDashboard from './HealthDashboard';
 
 type ScreenState = 'loading' | 'auth' | 'pending' | 'rejected' | 'approved';
 type Member = { name?: string; role?: string; status?: string };
@@ -62,6 +63,7 @@ export default function App() {
   const [member, setMember] = useState<Member | null>(null);
   const [signedInUser, setSignedInUser] = useState<User | null>(null);
   const [birdsOpen, setBirdsOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequest[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
@@ -270,6 +272,10 @@ export default function App() {
               <View style={{ width: '100%', minHeight: 520 }}>
                 <BirdsModule isAdmin={member?.role === 'admin'} memberName={member?.name} onBack={() => setBirdsOpen(false)} />
               </View>
+            ) : healthOpen ? (
+              <View style={styles.panel}>
+                <HealthDashboard onBack={() => setHealthOpen(false)} />
+              </View>
             ) : (
               <View style={styles.panel}>
                 <Text style={styles.statusIcon}>💚</Text>
@@ -277,8 +283,9 @@ export default function App() {
                 <Text style={styles.helper}>Your membership is approved.</Text>
                 <View style={styles.infoCard}><Text style={styles.infoTitle}>Member access active</Text><Text style={styles.infoText}>{member?.role === 'admin' ? 'Administrator account' : 'Approved association member'}</Text></View>
                 {member?.role === 'admin' && <TouchableOpacity onPress={() => { setAdminOpen(true); loadRegistrationRequests(); }} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>👥  Manage membership requests</Text></TouchableOpacity>}
+                <TouchableOpacity onPress={() => setHealthOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>📊  Daily Fitness & Health</Text></TouchableOpacity>
                 <TouchableOpacity onPress={() => setBirdsOpen(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>🐦  Birds of Punchakkari</Text></TouchableOpacity>
-                <Text style={styles.note}>Walking tracker, step-count integration, challenges and event registration remain on the development roadmap.</Text>
+                <Text style={styles.note}>Fitness data can be connected from Apple Health on iPhone or Health Connect on Android. Further testing and background sync setup are still required.</Text>
                 <TouchableOpacity onPress={logout} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Sign out</Text></TouchableOpacity>
               </View>
             )
